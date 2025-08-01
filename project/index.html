@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Приложения MHD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f3f3;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: left;
+        }
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .weather-result, .images-result {
+            margin-top: 20px;
+        }
+        .images-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .images-grid img {
+            width: 200px;
+            height: auto;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Приложения MHD</h1>
+
+    <h2>Прогноз погоды</h2>
+    <input type="text" id="weather-city" placeholder="Введите город" />
+    <button onclick="getWeather()">Узнать погоду</button>
+    <div class="weather-result" id="weather-result"></div>
+
+    <h2>Поиск картинок</h2>
+    <input type="text" id="image-query" placeholder="Введите запрос" />
+    <button onclick="searchImages()">Найти</button>
+    <div class="images-result">
+        <div class="images-grid" id="images-grid"></div>
+    </div>
+
+    <h2>Найти билеты</h2>
+    <div id="tickets-widget">
+        <script async src="https://tpscr.com/content?currency=usd&trs=444982&shmarker=659570&show_hotels=true&powered_by=true&locale=ru&searchUrl=www.aviasales.com%2Fsearch&primary_override=%2332a8dd&color_button=%2332a8dd&color_icons=%2332a8dd&dark=%23262626&light=%23FFFFFF&secondary=%23FFFFFF&special=%23C4C4C4&color_focused=%2332a8dd&border_radius=0&plain=false&promo_id=7879&campaign_id=100" charset="utf-8"></script>
+    </div>
+</div>
+
+<script>
+    async function getWeather() {
+        const city = document.getElementById("weather-city").value.trim();
+        const apiKey = "4ccae9931475fc2163462171debc1775";
+        if (!city) return alert("Введите город");
+
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=ru&appid=${apiKey}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            const out = document.getElementById("weather-result");
+            if (data.cod !== 200) {
+                out.innerHTML = "Город не найден.";
+            } else {
+                out.innerHTML = `
+          <h3>${data.name}</h3>
+          🌡 Температура: ${data.main.temp}°C<br>
+          ☁️ Погода: ${data.weather[0].description}<br>
+          <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" />
+        `;
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById("weather-result").innerText = "Ошибка запроса.";
+        }
+    }
+
+    async function searchImages() {
+        const query = document.getElementById("image-query").value.trim();
+        const accessKey = "LmOLeptn4GjcxYs9iP5IltKYNqRuCOJxObDWwIQse0E";
+        if (!query) return alert("Введите запрос");
+
+        const url = `https://api.unsplash.com/search/photos?query=${query}&per_page=9&client_id=${accessKey}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            const grid = document.getElementById("images-grid");
+            grid.innerHTML = "";
+
+            if (!data.results.length) {
+                grid.innerText = "Ничего не найдено.";
+                return;
+            }
+
+            data.results.forEach(photo => {
+                const img = document.createElement("img");
+                img.src = photo.urls.small;
+                img.alt = photo.alt_description || "Image";
+                grid.appendChild(img);
+            });
+        } catch (error) {
+            console.error(error);
+            document.getElementById("images-grid").innerText = "Ошибка загрузки изображений.";
+        }
+    }
+</script>
+</body>
+</html>
